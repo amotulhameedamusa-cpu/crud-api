@@ -5,15 +5,35 @@ app.use(express.json()); // Parse JSON bodies
 let todos = [
   { id: 1, task: 'Learn Node.js', completed: false },
   { id: 2, task: 'Build CRUD API', completed: false },
+  { id: 3, task: 'Eat Breakfast', completed: true },
+  { id: 4, task: 'Finish API project', completed: true },
 ];
 
-// GET All – Read
+// GET All –  Read
 app.get('/todos', (req, res) => {
   res.status(200).json(todos); // Send array as JSON
 });
+app.get('/todos/active', (req,res) =>{
+  console.log('Active todos')
+  const activeTodos = todos.filter((t) => !t.completed);
+  res.json(activeTodos);
+});
 
+app.get('/todos/completed', (req, res) => {
+  const completed = todos.filter((t) => t.completed);
+  res.json(completed); // Custom Read!
+});
+
+// GET - Single Read
+app.get('/todos/:id', (req, res) => {
+  const todo = todos.find((t) => t.id === parseInt(req.params.id));
+  if (!todo) return res.status(404).json({ message: 'Todo not found' });
+  res.json(todo);
+});
 // POST New – Create
 app.post('/todos', (req, res) => {
+  const {task} = req.body;
+  if (!task) return res.status(400).json({error: 'Field "task" is required'});
   const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
@@ -37,10 +57,7 @@ app.delete('/todos/:id', (req, res) => {
   res.status(204).send(); // Silent success
 });
 
-app.get('/todos/completed', (req, res) => {
-  const completed = todos.filter((t) => t.completed);
-  res.json(completed); // Custom Read!
-});
+
 
 app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
